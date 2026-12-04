@@ -1,0 +1,132 @@
+# yaml-language-server: $schema=https://goreleaser.com/static/schema.json
+#
+# Runs in a checkout of upstream aardvark-dns at a release tag, with this repository in
+# .build/ and the backported upstream fixes of hack/patches/ applied (see
+# .github/actions/setup):
+#   goreleaser release --config .build/.goreleaser.yaml
+# aardvark-dns is built with cargo-zigbuild for both architectures on one runner, statically
+# against musl. `cargo --locked` builds exactly the crates in upstream's Cargo.lock, and
+# cargo checks each crate against the checksum there, so neither the checkout nor this
+# repository can alter the dependencies.
+# GPG_KEY_PATH names the GPG private key that signs the deb and rpm packages; unset
+# means unsigned. The release stays a draft: release.yaml's publish job publishes it and
+# decides whether it becomes GitHub's latest release.
+version: 2
+
+project_name: aardvark-dns
+
+builds:
+  - id: aardvark-dns
+    builder: rust
+    binary: aardvark-dns
+    targets:
+      - x86_64-unknown-linux-musl
+      - aarch64-unknown-linux-musl
+    flags:
+      - --release
+      - --locked
+      - --bin=aardvark-dns
+    env:
+      # aardvark-dns's build.rs writes the build time into `aardvark-dns version`; the commit time
+      # keeps the binary reproducible.
+      - SOURCE_DATE_EPOCH={{ .CommitTimestamp }}
+      # Upstream's release profile keeps symbols; cargo strips them like `ld -s`.
+      - CARGO_PROFILE_RELEASE_STRIP=symbols
+      # The same paths in the binary wherever the runner keeps the checkout and cargo's
+      # crates (both under $HOME); rustc applies the last matching prefix.
+      - RUSTFLAGS=--remap-path-prefix={{ .Env.HOME }}=/home --remap-path-prefix={{ .Env.PWD }}=/aardvark-dns
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  - id: aardvark-dns
+    ids: [aardvark-dns]
+    formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    files:
+      - src: LICENSE
+      # The crates in the binary, for the SBOMs (syft reads Cargo.lock).
+      - src: Cargo.lock
+  - id: binary
+    ids: [aardvark-dns]
+    formats: [binary]
+    name_template: "{{ .Binary }}-{{ .Os }}-{{ .Arch }}"
+
+# Replaces the distribution's aardvark-dns. Epoch 5 sorts above every distribution
+# version (Fedora uses epoch 2, RHEL 9 epoch 3, RHEL 10 epoch 4, Debian and Ubuntu none),
+# so upgrades do not switch back to an older aardvark-dns. aardvark-dns 2 is released
+# with netavark 2 and works only with it.
+nfpms:
+  - id: aardvark-dns
+    ids: [aardvark-dns]
+    package_name: aardvark-dns
+    file_name_template: "{{ .ConventionalFileName }}"
+    formats: [deb, rpm]
+    vendor: containers-community
+    homepage: "https://github.com/{{ .Env.GITHUB_REPOSITORY }}"
+    maintainer: containers-community <https://github.com/{{ .Env.GITHUB_REPOSITORY }}/issues>
+    description: |-
+      Community-built static aardvark-dns (upstream: github.com/containers/aardvark-dns).
+      Authoritative DNS server for container names on netavark networks.
+    license: Apache-2.0
+    bindir: /usr/libexec/podman
+    epoch: "5"
+    contents:
+      - src: LICENSE
+        dst: /usr/share/doc/aardvark-dns/LICENSE
+    # Signed with the GPG key of the distribution repository when GPG_KEY_PATH is set;
+    # the passphrase comes from NFPM_PASSPHRASE.
+    rpm:
+      group: Applications/System
+      signature:
+        key_file: '{{ envOrDefault "GPG_KEY_PATH" "" }}'
+    deb:
+      signature:
+        key_file: '{{ envOrDefault "GPG_KEY_PATH" "" }}'
+    overrides:
+      deb:
+        dependencies:
+          - netavark (>= 2.0.0)
+      rpm:
+        # 2.0 or newer within epoch 2 (Fedora) or from epoch 3 on: RHEL 9's 3:1.17 is too
+        # old despite its epoch.
+        dependencies:
+          - ((netavark >= 2:2.0.0 with netavark < 3:0) or netavark >= 3:2.0.0)
+    mtime: "{{ .CommitDate }}"
+
+checksum:
+  name_template: checksums.txt
+
+sboms:
+  - artifacts: archive
+
+signs:
+  - cmd: cosign
+    signature: "${artifact}.sigstore.json"
+    args:
+      - sign-blob
+      - --bundle=${signature}
+      - ${artifact}
+      - --yes
+    artifacts: checksum
+
+release:
+  # Published by release.yaml's publish job.
+  draft: true
+  replace_existing_draft: true
+  # The checkout's origin is upstream; releases go to this repository instead.
+  github:
+    owner: "{{ .Env.GITHUB_REPOSITORY_OWNER }}"
+    name: '{{ envOrDefault "GITHUB_REPOSITORY_NAME" .ProjectName }}'
+  make_latest: "false"
+  prerelease: auto
+  header: |
+    Community-maintained static build of [aardvark-dns {{ .Tag }}](https://github.com/containers/aardvark-dns/releases/tag/{{ .Tag }}).
+    Not an official release of the aardvark-dns project.
+    Built by the pipeline at [{{ envOrDefault "GITHUB_REPOSITORY" "containers-community/aardvark-dns" }}@{{ envOrDefault "PIPELINE_COMMIT" "main" }}](https://github.com/{{ envOrDefault "GITHUB_REPOSITORY" "containers-community/aardvark-dns" }}/commit/{{ envOrDefault "PIPELINE_COMMIT" "main" }}); the release's Git tag only anchors the release.
+
+    `aardvark-dns` is linked statically against musl (cargo-zigbuild). It goes to `/usr/libexec/podman/aardvark-dns`, where netavark starts it, and needs netavark 2.0 or newer.
+    Crates were fetched from crates.io and checked against upstream's Cargo.lock (`cargo --locked`).
+    Backported upstream fixes, if any for this release, are listed in [hack/patches](https://github.com/{{ envOrDefault "GITHUB_REPOSITORY" "containers-community/aardvark-dns" }}/tree/{{ envOrDefault "PIPELINE_COMMIT" "main" }}/hack/patches); `aardvark-dns version` then shows the commit with them instead of upstream's.
+
+changelog:
+  disable: true
