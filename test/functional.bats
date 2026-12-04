@@ -13,7 +13,7 @@ setup_file() {
 }
 
 teardown_file() {
-  podman rm -f -t 0 server >/dev/null 2>&1 || true
+  podman rm -f -t 0 server published >/dev/null 2>&1 || true
   podman network rm -f "${NETWORK}" >/dev/null 2>&1 || true
 }
 
@@ -59,8 +59,12 @@ teardown_file() {
   [[ "${output}" == *"Address"* ]]
 }
 
+# On a network of its own: removing the containers above can fail inside the test
+# container (rootless netns teardown), which teardown_file ignores.
 @test "network rm" {
-  podman rm -f -t 0 server >/dev/null
-  run podman network rm "${NETWORK}"
+  podman network create "${NETWORK}-rm" >/dev/null
+  run podman network rm "${NETWORK}-rm"
   [ "${status}" -eq 0 ]
+  run podman network exists "${NETWORK}-rm"
+  [ "${status}" -eq 1 ]
 }
