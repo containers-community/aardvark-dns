@@ -61,9 +61,9 @@ nfpms:
     package_name: aardvark-dns
     file_name_template: "{{ .ConventionalFileName }}"
     formats: [deb, rpm]
-    vendor: containers-community
+    vendor: podman-container-tools-community
     homepage: "https://github.com/{{ .Env.GITHUB_REPOSITORY }}"
-    maintainer: containers-community <https://github.com/{{ .Env.GITHUB_REPOSITORY }}/issues>
+    maintainer: podman-container-tools-community <https://github.com/{{ .Env.GITHUB_REPOSITORY }}/issues>
     description: |-
       Community-built static aardvark-dns (upstream: github.com/containers/aardvark-dns).
       Authoritative DNS server for container names on netavark networks.
@@ -122,11 +122,11 @@ release:
   header: |
     Community-maintained static build of [aardvark-dns {{ .Tag }}](https://github.com/containers/aardvark-dns/releases/tag/{{ .Tag }}).
     Not an official release of the aardvark-dns project.
-    Built by the pipeline at [{{ envOrDefault "GITHUB_REPOSITORY" "containers-community/aardvark-dns" }}@{{ envOrDefault "PIPELINE_COMMIT" "main" }}](https://github.com/{{ envOrDefault "GITHUB_REPOSITORY" "containers-community/aardvark-dns" }}/commit/{{ envOrDefault "PIPELINE_COMMIT" "main" }}); the release's Git tag only anchors the release.
+    Built by the pipeline at [{{ envOrDefault "GITHUB_REPOSITORY" "podman-container-tools-community/aardvark-dns" }}@{{ envOrDefault "PIPELINE_COMMIT" "main" }}](https://github.com/{{ envOrDefault "GITHUB_REPOSITORY" "podman-container-tools-community/aardvark-dns" }}/commit/{{ envOrDefault "PIPELINE_COMMIT" "main" }}); the release's Git tag only anchors the release.
 
     `aardvark-dns` is linked statically against musl (cargo-zigbuild). It goes to `/usr/libexec/podman/aardvark-dns`, where netavark starts it, and needs netavark 2.0 or newer.
     Crates were fetched from crates.io and checked against upstream's Cargo.lock (`cargo --locked`).
-    Backported upstream fixes, if any for this release, are listed in [hack/patches](https://github.com/{{ envOrDefault "GITHUB_REPOSITORY" "containers-community/aardvark-dns" }}/tree/{{ envOrDefault "PIPELINE_COMMIT" "main" }}/hack/patches); `aardvark-dns version` then shows the commit with them instead of upstream's.
+    Backported upstream fixes, if any for this release, are listed in [hack/patches](https://github.com/{{ envOrDefault "GITHUB_REPOSITORY" "podman-container-tools-community/aardvark-dns" }}/tree/{{ envOrDefault "PIPELINE_COMMIT" "main" }}/hack/patches); `aardvark-dns version` then shows the commit with them instead of upstream's.
 
 changelog:
   disable: true
