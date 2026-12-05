@@ -1,13 +1,13 @@
-[![CI](https://github.com/containers-community/aardvark-dns/actions/workflows/ci.yaml/badge.svg)](https://github.com/containers-community/aardvark-dns/actions/workflows/ci.yaml)
-[![Release](https://github.com/containers-community/aardvark-dns/actions/workflows/release.yaml/badge.svg)](https://github.com/containers-community/aardvark-dns/actions/workflows/release.yaml)
-[![GitHub license](https://img.shields.io/github/license/containers-community/aardvark-dns)](https://github.com/containers-community/aardvark-dns/blob/main/LICENSE)
-[![Current Release](https://img.shields.io/github/release/containers-community/aardvark-dns.svg?logo=github)](https://github.com/containers-community/aardvark-dns/releases/latest)
+[![CI](https://github.com/podman-container-tools-community/aardvark-dns/actions/workflows/ci.yaml/badge.svg)](https://github.com/podman-container-tools-community/aardvark-dns/actions/workflows/ci.yaml)
+[![Release](https://github.com/podman-container-tools-community/aardvark-dns/actions/workflows/release.yaml/badge.svg)](https://github.com/podman-container-tools-community/aardvark-dns/actions/workflows/release.yaml)
+[![GitHub license](https://img.shields.io/github/license/podman-container-tools-community/aardvark-dns)](https://github.com/podman-container-tools-community/aardvark-dns/blob/main/LICENSE)
+[![Current Release](https://img.shields.io/github/release/podman-container-tools-community/aardvark-dns.svg?logo=github)](https://github.com/podman-container-tools-community/aardvark-dns/releases/latest)
 
 # aardvark-dns (community build)
 
 Community-maintained, static binaries and packages of
 [aardvark-dns](https://github.com/containers/aardvark-dns), the DNS server that
-[netavark](https://github.com/containers-community/netavark) starts so containers on a
+[netavark](https://github.com/podman-container-tools-community/netavark) starts so containers on a
 network find each other by name. **These are not official releases.** They are built from
 upstream source and are not supported by the upstream maintainers.
 
@@ -22,7 +22,7 @@ linked amd64 binary for a recent glibc. This project provides:
 - every upstream release from 2.0 on.
 
 It needs netavark 2.0 or newer, which
-[containers-community/netavark](https://github.com/containers-community/netavark)
+[podman-container-tools-community/netavark](https://github.com/podman-container-tools-community/netavark)
 provides the same way.
 
 ## Install
@@ -30,7 +30,7 @@ provides the same way.
 ### Packages
 
 The packages are published through the
-[distribution](https://github.com/containers-community/distribution) repository, next
+[distribution](https://github.com/podman-container-tools-community/distribution) repository, next
 to netavark. They use epoch 5, above every distribution's aardvark-dns (Fedora 2, RHEL 9
 3, RHEL 10 4, Debian and Ubuntu none), so they replace it and later distribution updates
 don't switch back.
@@ -51,7 +51,7 @@ Download the binary (or archive, or package), `checksums.txt` and
 
    ```sh
    cosign verify-blob \
-     --certificate-identity https://github.com/containers-community/aardvark-dns/.github/workflows/release.yaml@refs/heads/main \
+     --certificate-identity https://github.com/podman-container-tools-community/aardvark-dns/.github/workflows/release.yaml@refs/heads/main \
      --certificate-oidc-issuer https://token.actions.githubusercontent.com \
      --bundle checksums.txt.sigstore.json \
      checksums.txt
@@ -66,8 +66,16 @@ Download the binary (or archive, or package), `checksums.txt` and
 3. **Build provenance** (optional, needs the GitHub CLI):
 
    ```sh
-   gh attestation verify aardvark-dns-linux-amd64 --repo containers-community/aardvark-dns
+   gh attestation verify aardvark-dns-linux-amd64 --repo podman-container-tools-community/aardvark-dns
    ```
+
+Releases up to v2.1.0 were built before this repository moved here from the
+`containers-community` organization: verify those with `containers-community` in place of
+`podman-container-tools-community` in the identity and in `--repo`. Their packages are
+signed with the containers-community key (fingerprint
+`B9D5 3525 D52C 03C8 56ED 38D3 54CB 7EDE 7DE7 72B1`), later ones with the key of the
+[distribution](https://github.com/podman-container-tools-community/distribution)
+repository.
 
 `aardvark-dns version` shows the commit and the build target
 (`x86_64-unknown-linux-musl` or `aarch64-unknown-linux-musl`). Every release has an SBOM
@@ -103,13 +111,13 @@ the other tools pinned in [`mise.toml`](mise.toml)):
 ```sh
 git clone --branch v2.1.0 https://github.com/containers/aardvark-dns
 cd aardvark-dns
-git clone https://github.com/containers-community/aardvark-dns .build
+git clone https://github.com/podman-container-tools-community/aardvark-dns .build
 printf '/.build/\n/dist/\n/.zig-cache/\n/target/\n' >> .git/info/exclude
 # Backports for this release, as .github/actions/setup applies them
 for patch in .build/hack/patches/v2.1.0/*.patch; do git apply --index "$patch"; done
 git commit -m "Backported upstream fixes for v2.1.0" && git tag -f v2.1.0
 mise install -C .build
-GITHUB_REPOSITORY=containers-community/aardvark-dns GITHUB_REPOSITORY_OWNER=containers-community \
+GITHUB_REPOSITORY=podman-container-tools-community/aardvark-dns GITHUB_REPOSITORY_OWNER=podman-container-tools-community \
   mise exec -C .build -- goreleaser release --config .build/.goreleaser.yaml --clean --skip=publish,sign
 sha256sum dist/aardvark-dns_*-unknown-linux-musl/aardvark-dns
 ```

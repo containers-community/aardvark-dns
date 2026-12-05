@@ -2,7 +2,7 @@
 # Installs the built amd64 deb and rpm packages on the distributions they are for:
 #   hack/package-test.sh <dist dir>
 # aardvark-dns needs netavark 2, which the distributions here do not all ship: the newest
-# netavark package from the containers-community/netavark releases is installed with it
+# netavark package from the podman-container-tools-community/netavark releases is installed with it
 # (GH_TOKEN for the download). Without such a release the test is skipped.
 # Each distribution runs in a docker container (needs network access to its mirrors),
 # installs the distribution's aardvark-dns first, then ours over it, and checks that
@@ -12,7 +12,7 @@ set -euo pipefail
 
 DEB_IMAGES=(docker.io/library/debian:12 docker.io/library/debian:13 docker.io/library/ubuntu:24.04 docker.io/library/ubuntu:26.04)
 RPM_IMAGES=(quay.io/almalinuxorg/almalinux:9 quay.io/almalinuxorg/almalinux:10 quay.io/fedora/fedora:43)
-NETAVARK_REPO=containers-community/netavark
+NETAVARK_REPO=podman-container-tools-community/netavark
 
 dist="$(realpath "$1")"
 version="$(jq -r .version "${dist}/metadata.json")"

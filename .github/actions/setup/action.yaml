@@ -50,7 +50,7 @@ runs:
           echo "::notice::applying ${patch#.build/}"
           git apply --index "${patch}"
         done
-        git -c user.name=containers-community -c user.email=containers-community@users.noreply.github.com \
+        git -c user.name=podman-container-tools-community -c user.email=podman-container-tools-community@users.noreply.github.com \
           commit -q -m "Backported upstream fixes for ${VERSION}"
         git tag -f "${VERSION}" >/dev/null
 

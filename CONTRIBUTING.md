@@ -11,7 +11,7 @@ of AI tools. Coding agents read the same rules through [`AGENTS.md`](AGENTS.md).
 ## Reporting a problem
 
 - **Something wrong with our binaries, packages or releases**: open an
-  [issue](https://github.com/containers-community/aardvark-dns/issues/new) here. Tell us the
+  [issue](https://github.com/podman-container-tools-community/aardvark-dns/issues/new) here. Tell us the
   version, how you installed it (archive, apt or rpm) and what you ran.
 - **A bug in aardvark-dns itself**: check whether it also happens with an official build
   and, if it does, report it upstream.
@@ -44,11 +44,11 @@ against it and lints the repository.
 ## Rules
 
 - Work through pull requests; never push to `main`. Sign off every commit.
-- Keep [netavark](https://github.com/containers-community/netavark) and
-  [aardvark-dns](https://github.com/containers-community/aardvark-dns) equal: same
+- Keep [netavark](https://github.com/podman-container-tools-community/netavark) and
+  [aardvark-dns](https://github.com/podman-container-tools-community/aardvark-dns) equal: same
   filenames, workflow and step structure, script interfaces and wording, differing only
   where the tool needs it. A change to one is ported to the other. They follow the
-  layout of the podman-container-tools-community repositories (skopeo, buildah, podman)
+  layout of skopeo, buildah and podman in this organization
   without their container images.
 - Never use a cache in a release.
 - Pin everything. Actions by commit SHA with a version comment, tools (including the
@@ -57,7 +57,7 @@ against it and lints the repository.
   updates.
 - Runners are `ubuntu-26.04`.
 - apt and dnf get the packages through the
-  [distribution](https://github.com/containers-community/distribution) repository, which
+  [distribution](https://github.com/podman-container-tools-community/distribution) repository, which
   lists the `.deb` and `.rpm` assets of every release. Renaming or removing a package
   asset breaks its index there.
 - The signing identity is `release.yaml@refs/heads/main` for `checksums.txt`;
@@ -157,7 +157,7 @@ the binaries in a second job the way `release.yaml` does, then:
   resolver. It needs cgroup v2 (Podman 6).
 - [`hack/package-test.sh`](hack/package-test.sh) installs the distribution's
   aardvark-dns, then our amd64 package with the newest netavark package from
-  containers-community/netavark's releases, on Debian 12/13, Ubuntu 24.04/26.04,
+  podman-container-tools-community/netavark's releases, on Debian 12/13, Ubuntu 24.04/26.04,
   AlmaLinux 9/10 and Fedora 43. Without a netavark release it is skipped with a warning.
 
 Tests run on amd64 only; arm64 is built and checked to be static.
